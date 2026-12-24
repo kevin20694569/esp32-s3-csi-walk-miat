@@ -8,3 +8,4 @@
 | --- | --- |
 | 1 功能模組原理 | [docs/01-principle.md](docs/01-principle.md) |
 | 2 IDEF0 系統架構 | [docs/02-idef0.md](docs/02-idef0.md) |
+| 3 功能方塊圖 | [docs/03-function-blocks.md](docs/03-function-blocks.md) |
