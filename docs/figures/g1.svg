@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 200" width="1120" height="200" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="14" fill="#1f4e79">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1524 200" width="1524" height="200" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="14" fill="#1f4e79">
 <rect width="100%" height="100%" fill="#fff"/>
 <rect x="20" y="20" width="36" height="34" fill="#fff" stroke="#1f4e79"/>
 <rect x="24" y="24" width="28" height="26" fill="none" stroke="#1f4e79"/>
@@ -18,47 +18,65 @@
 <path d="M196 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
 <rect x="184" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
 <text x="200" y="166" text-anchor="middle">13</text>
-<path d="M38 54V80H200" fill="none" stroke="#1f4e79"/>
-<rect x="372" y="20" width="36" height="34" fill="#fff" stroke="#1f4e79"/>
-<text x="390" y="42" text-anchor="middle">11</text>
-<path d="M408 37h16" stroke="#1f4e79"/>
-<rect x="424" y="20" width="139" height="34" fill="#eaf2f8" stroke="#1f4e79"/>
-<text x="493" y="42" text-anchor="middle">更新 100 ms 分格</text>
-<path d="M390 80V146" stroke="#1f4e79"/>
-<path d="M381 108h18" stroke="#00695c" stroke-width="3"/>
-<text x="403" y="113" fill="#00695c">滿 2 秒且到步進點</text>
-<path d="M386 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
-<rect x="374" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
-<text x="390" y="166" text-anchor="middle">12</text>
-<path d="M548 80V146" stroke="#1f4e79"/>
-<path d="M539 108h18" stroke="#00695c" stroke-width="3"/>
-<text x="561" y="113" fill="#00695c">樣本已放入</text>
-<path d="M544 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
-<rect x="532" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
-<text x="548" y="166" text-anchor="middle">13</text>
-<path d="M390 54V80H548" fill="none" stroke="#1f4e79"/>
-<rect x="663.52" y="20" width="36" height="34" fill="#fff" stroke="#1f4e79"/>
-<text x="681.52" y="42" text-anchor="middle">12</text>
-<path d="M699.52 37h16" stroke="#1f4e79"/>
-<rect x="715.52" y="20" width="146" height="34" fill="#eaf2f8" stroke="#1f4e79"/>
-<text x="789" y="42" text-anchor="middle">發布視窗及有效格數</text>
-<path d="M682 80V146" stroke="#1f4e79"/>
-<path d="M673 108h18" stroke="#00695c" stroke-width="3"/>
-<text x="695" y="113" fill="#00695c">視窗已交付</text>
-<path d="M678 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
-<rect x="666" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
-<text x="682" y="166" text-anchor="middle">11</text>
-<path d="M681.52 54V80H682" fill="none" stroke="#1f4e79"/>
-<rect x="891.52" y="20" width="36" height="34" fill="#fff" stroke="#1f4e79"/>
-<text x="909.52" y="42" text-anchor="middle">13</text>
-<path d="M927.52 37h16" stroke="#1f4e79"/>
-<rect x="943.52" y="20" width="146" height="34" fill="#eaf2f8" stroke="#1f4e79"/>
-<text x="1017" y="42" text-anchor="middle">捨棄封包或保留視窗</text>
-<path d="M910 80V146" stroke="#1f4e79"/>
-<path d="M901 108h18" stroke="#00695c" stroke-width="3"/>
-<text x="923" y="113" fill="#00695c">分格處理完畢</text>
-<path d="M906 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
-<rect x="894" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
-<text x="910" y="166" text-anchor="middle">10</text>
-<path d="M909.52 54V80H910" fill="none" stroke="#1f4e79"/>
+<path d="M362 80V146" stroke="#1f4e79"/>
+<path d="M353 108h18" stroke="#00695c" stroke-width="3"/>
+<text x="375" y="113" fill="#00695c">斷流後的第一筆有效封包</text>
+<path d="M358 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
+<rect x="346" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
+<text x="362" y="166" text-anchor="middle">14</text>
+<path d="M38 54V80H362" fill="none" stroke="#1f4e79"/>
+<rect x="562" y="20" width="36" height="34" fill="#fff" stroke="#1f4e79"/>
+<text x="580" y="42" text-anchor="middle">11</text>
+<path d="M598 37h16" stroke="#1f4e79"/>
+<rect x="614" y="20" width="139" height="34" fill="#eaf2f8" stroke="#1f4e79"/>
+<text x="683" y="42" text-anchor="middle">更新 100 ms 分格</text>
+<path d="M580 80V146" stroke="#1f4e79"/>
+<path d="M571 108h18" stroke="#00695c" stroke-width="3"/>
+<text x="593" y="113" fill="#00695c">滿 2 秒且到步進點</text>
+<path d="M576 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
+<rect x="564" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
+<text x="580" y="166" text-anchor="middle">12</text>
+<path d="M738 80V146" stroke="#1f4e79"/>
+<path d="M729 108h18" stroke="#00695c" stroke-width="3"/>
+<text x="751" y="113" fill="#00695c">樣本已放入</text>
+<path d="M734 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
+<rect x="722" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
+<text x="738" y="166" text-anchor="middle">13</text>
+<path d="M580 54V80H738" fill="none" stroke="#1f4e79"/>
+<rect x="853.52" y="20" width="36" height="34" fill="#fff" stroke="#1f4e79"/>
+<text x="871.52" y="42" text-anchor="middle">12</text>
+<path d="M889.52 37h16" stroke="#1f4e79"/>
+<rect x="905.52" y="20" width="146" height="34" fill="#eaf2f8" stroke="#1f4e79"/>
+<text x="979" y="42" text-anchor="middle">發布視窗及有效格數</text>
+<path d="M872 80V146" stroke="#1f4e79"/>
+<path d="M863 108h18" stroke="#00695c" stroke-width="3"/>
+<text x="885" y="113" fill="#00695c">視窗已交付</text>
+<path d="M868 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
+<rect x="856" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
+<text x="872" y="166" text-anchor="middle">11</text>
+<path d="M871.52 54V80H872" fill="none" stroke="#1f4e79"/>
+<rect x="1081.52" y="20" width="36" height="34" fill="#fff" stroke="#1f4e79"/>
+<text x="1099.52" y="42" text-anchor="middle">13</text>
+<path d="M1117.52 37h16" stroke="#1f4e79"/>
+<rect x="1133.52" y="20" width="146" height="34" fill="#eaf2f8" stroke="#1f4e79"/>
+<text x="1207" y="42" text-anchor="middle">捨棄封包或保留視窗</text>
+<path d="M1100 80V146" stroke="#1f4e79"/>
+<path d="M1091 108h18" stroke="#00695c" stroke-width="3"/>
+<text x="1113" y="113" fill="#00695c">分格處理完畢</text>
+<path d="M1096 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
+<rect x="1084" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
+<text x="1100" y="166" text-anchor="middle">10</text>
+<path d="M1099.52 54V80H1100" fill="none" stroke="#1f4e79"/>
+<rect x="1309.52" y="20" width="36" height="34" fill="#fff" stroke="#1f4e79"/>
+<text x="1327.52" y="42" text-anchor="middle">14</text>
+<path d="M1345.52 37h16" stroke="#1f4e79"/>
+<rect x="1361.52" y="20" width="132" height="34" fill="#eaf2f8" stroke="#1f4e79"/>
+<text x="1428" y="42" text-anchor="middle">清空斷流前的分格</text>
+<path d="M1328 80V146" stroke="#1f4e79"/>
+<path d="M1319 108h18" stroke="#00695c" stroke-width="3"/>
+<text x="1341" y="113" fill="#00695c">分格已清空</text>
+<path d="M1324 139l4 7l4 -7" fill="none" stroke="#1f4e79"/>
+<rect x="1312" y="146" width="32" height="30" fill="#fff" stroke="#1f4e79"/>
+<text x="1328" y="166" text-anchor="middle">11</text>
+<path d="M1327.52 54V80H1328" fill="none" stroke="#1f4e79"/>
 </svg>

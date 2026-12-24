@@ -18,6 +18,11 @@ void a1_packet(a1_t *a, const packet_t *packet)
     g1_run(&a->g, a);
 }
 
+void a1_interrupt(a1_t *a)
+{
+    a->interrupted = true;
+}
+
 /* ---- A11 驗證封包 ---- */
 
 /* 序號要遞增，時間差以 2^32 取模後要小於一半。不合格時仍以這筆作為下次比較的基準。 */
@@ -116,8 +121,10 @@ void g1_x10(g1_t *g, void *ctx)
     } else {
         return;
     }
-    g->R.packet_valid = usable && a->sample.valid && same_format(&a->sample.format, &a->format);
-    g->R.packet_rejected = !g->R.packet_valid;
+    bool valid = usable && a->sample.valid && same_format(&a->sample.format, &a->format);
+    g->R.packet_valid = valid && !a->interrupted;
+    g->R.packet_rejected = !valid;
+    g->R.stream_resumed = valid && a->interrupted;
 }
 
 /* ---- A12 彙整分格 ---- */
@@ -165,6 +172,14 @@ void g1_x11(g1_t *g, void *ctx)
             return;
         }
     }
+}
+
+void g1_x14(g1_t *g, void *ctx)
+{
+    a1_t *a = ctx;
+    a->filled = 0;
+    a->interrupted = false;
+    g->R.bins_cleared = true;
 }
 
 /* ---- A13 輸出視窗 ---- */

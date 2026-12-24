@@ -243,6 +243,49 @@ static void test_sensing(void)
     CHECK(sys.walks == 2);
 }
 
+/* 事件依序以一個字表示，從第 from 個事件開始。 */
+static const char *history(uint32_t from)
+{
+    static char text[64];
+    text[0] = '\0';
+    for (uint32_t i = from; i < sys.journal.event_count; i++) {
+        strcat(text, (const char *[]){"始", "停", "斷", "復"}[sys.journal.events[i % JOURNAL_EVENTS].event.type]);
+    }
+    return text;
+}
+
+/* 斷流前的資料不可用來判定恢復，否則會多出一輪恢復與中斷。 */
+static void test_resume(void)
+{
+    static const double gaps[] = {5.2, 6.05, 7, 7.95, 30, 600};
+    for (int walking = 0; walking < 2; walking++) {
+        for (size_t i = 0; i < sizeof gaps / sizeof *gaps; i++) {
+            start();
+            feed(4, false);
+            feed(3.3, walking);
+            uint32_t before = sys.journal.event_count;
+            silence(gaps[i]);
+            CHECK(!strcmp(history(before), walking ? "停斷" : "斷"));
+            before = sys.journal.event_count;
+            feed(1.5, walking);
+            CHECK(sys.journal.event_count == before && a2_state(&sys.a2) == STATE_NO_SENSING);
+            feed(3, walking);
+            CHECK(!strcmp(history(before), walking ? "復始" : "復"));
+            CHECK(sys.walks == (walking ? 2u : 0u));
+        }
+    }
+    /* 短暫缺包仍沿用原有資料。缺到連續 12 個視窗時，只中斷與恢復各一次。 */
+    start();
+    feed(6, false);
+    uint32_t before = sys.journal.event_count;
+    silence(3);
+    feed(4, false);
+    CHECK(sys.journal.event_count == before && a2_state(&sys.a2) == STATE_IDLE);
+    silence(4.5);
+    feed(4, false);
+    CHECK(!strcmp(history(before), "斷復") && a2_state(&sys.a2) == STATE_IDLE);
+}
+
 static void test_trigger_switch(void)
 {
     start();
@@ -532,8 +575,8 @@ int main(void)
     static const struct { const char *name; void (*run)(void); } tests[] = {
         {"G0 主控制", test_g0}, {"G1 視窗", test_g1_windows}, {"G1 重新選格式", test_g1_relock},
         {"G2 序列", test_g2_sequences}, {"A21 A22 計分", test_scores}, {"感測整合", test_sensing},
-        {"觸發開關", test_trigger_switch}, {"燈號", test_leds}, {"G3 結果", test_g3_results},
-        {"G3 佇列", test_g3_queue}, {"照片區", test_store}, {"自動拍照", test_photo_plan},
+        {"斷流後恢復", test_resume}, {"觸發開關", test_trigger_switch}, {"燈號", test_leds},
+        {"G3 結果", test_g3_results}, {"G3 佇列", test_g3_queue}, {"照片區", test_store}, {"自動拍照", test_photo_plan},
         {"G4 設定", test_g4_settings}, {"G4 照片", test_g4_photos}, {"G4 查詢", test_g4_queries},
     };
     for (size_t i = 0; i < sizeof tests / sizeof *tests; i++) {

@@ -9,14 +9,17 @@ typedef struct {
     bool X11;  /* 更新 100 ms 分格 */
     bool X12;  /* 發布視窗及有效格數 */
     bool X13;  /* 捨棄封包或保留視窗 */
+    bool X14;  /* 清空斷流前的分格 */
     bool entry;  /* 剛進入目前步驟 */
     struct {
         bool packet_valid;
         bool packet_rejected;
+        bool stream_resumed;
         bool window_due;
         bool sample_stored;
         bool window_delivered;
         bool packet_done;
+        bool bins_cleared;
     } R;
 } g1_t;
 
@@ -34,3 +37,4 @@ void g1_x10(g1_t *g, void *ctx);
 void g1_x11(g1_t *g, void *ctx);
 void g1_x12(g1_t *g, void *ctx);
 void g1_x13(g1_t *g, void *ctx);
+void g1_x14(g1_t *g, void *ctx);

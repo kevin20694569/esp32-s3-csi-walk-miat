@@ -41,6 +41,7 @@ typedef struct {
     /* A12 */
     bool open;
     bool oldest_pending;               /* 進入新格後，最舊一格待清除 */
+    bool interrupted;                  /* 已斷流，現有分格不可再用 */
     int64_t first_bin;
     int64_t bin;
     uint32_t filled;                   /* 以環狀位置標記 */
@@ -49,3 +50,5 @@ typedef struct {
 
 void a1_init(a1_t *a, window_sink_t deliver, void *ctx);
 void a1_packet(a1_t *a, const packet_t *packet);
+/* 通知斷流。可重複呼叫，下一筆有效封包會先清空分格。 */
+void a1_interrupt(a1_t *a);

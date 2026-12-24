@@ -85,6 +85,7 @@ void system_sense(system_t *s, const packet_t *packet)
     }
     int64_t silence = now - s->last_packet_us;
     if (s->last_packet_us >= 0 && silence > SILENCE_LIMIT_US) {
+        a1_interrupt(&s->a1);
         a2_timeout(&s->a2, s->last_device_us + silence);
     }
     if (now - s->rate_start_us >= 1000000) {
