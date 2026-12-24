@@ -10,3 +10,4 @@
 | 2 IDEF0 系統架構 | [docs/02-idef0.md](docs/02-idef0.md) |
 | 3 功能方塊圖 | [docs/03-function-blocks.md](docs/03-function-blocks.md) |
 | 4 離散事件建模 | [docs/04-grafcet.md](docs/04-grafcet.md)、[model/](model) |
+| 5 系統程式合成 | [docs/05-synthesis.md](docs/05-synthesis.md)、[tools/synth.py](tools/synth.py)、[firmware/components/miat/](firmware/components/miat) |
