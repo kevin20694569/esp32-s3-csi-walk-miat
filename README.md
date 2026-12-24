@@ -13,3 +13,15 @@
 | 5 系統程式合成 | [docs/05-synthesis.md](docs/05-synthesis.md)、[tools/synth.py](tools/synth.py)、[firmware/components/miat/](firmware/components/miat) |
 | 6 系統程式驗證 | [docs/06-simulation.md](docs/06-simulation.md)、[sim/](sim) |
 | 7 周邊模組驅動 | [docs/07-drivers.md](docs/07-drivers.md)、[firmware/main/](firmware/main) |
+| 8 軟硬體整合 | [docs/08-integration.md](docs/08-integration.md) |
+
+## 使用
+
+```
+python tools/grafcet.py      由模型產生 GRAFCET 圖與說明
+python tools/synth.py        由模型合成控制器
+python sim/run.py            在電腦上模擬並驗證
+cd firmware && idf.py build  編譯韌體
+```
+
+修改控制流程時先改 `model/`，再依序執行以上命令。接線見[步驟 7](docs/07-drivers.md)，燒錄見[步驟 8](docs/08-integration.md)。
