@@ -2,11 +2,13 @@
 
 ## 系統組成
 
-![系統硬體連接及主要資料流](figures/system.png)
+![實體架構](figures/system.png)
+
+開發板照片來源為 Espressif 開發板指南。
 
 ## A0 系統邊界
 
-![A0 系統邊界](figures/idef0-a0-context.jpg)
+![A0 系統邊界](figures/idef0-a0-context.png)
 
 | ICOM | 內容 |
 | --- | --- |
@@ -14,6 +16,12 @@
 | C1、C2 | 取樣與判定規則；拍攝、儲存與存取規則 |
 | O1、O2 | 狀態與事件；照片與查詢結果 |
 | M1、M2、M3 | 開發板與路由器；相機與 Flash；瀏覽器 |
+
+## 階層架構
+
+A0 拆成 A1 至 A4，每個功能再拆成三個原子模組，規格見[步驟 3](03-function-blocks.md)。
+
+![IDEF0 階層架構](figures/idef0-hierarchy.png)
 
 ## A0 展開
 

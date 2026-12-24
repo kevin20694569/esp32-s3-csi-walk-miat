@@ -1,14 +1,19 @@
-"""讀取並檢查 model/ 的 GRAFCET 模型，產生步驟 4 的圖與表。
+"""讀取並檢查 model/ 的 GRAFCET 模型，產生步驟 4 的說明，並核對圖與模型一致。
 
 用法：python tools/grafcet.py
 """
 
-from html import escape
 from pathlib import Path
 import re
+import sys
 import tomllib
+from xml.etree import ElementTree
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+FIGURES = ROOT / "docs" / "figures" / "figures.pptx"
+P = "{http://schemas.openxmlformats.org/presentationml/2006/main}"
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 NAMES = ("g0", "g1", "g2", "g3", "g4")
 IDENTIFIER = re.compile(r"[a-z][a-z0-9_]*")
 
@@ -57,44 +62,34 @@ def load_all():
     return [load(name) for name in NAMES]
 
 
-def width_of(text, size):
-    return sum(size if ord(c) > 0x2E7F else size * 0.56 for c in text)
+def drawn(path=FIGURES):
+    """讀出圖檔每一頁畫了哪些步驟與轉移。圖形名稱為「步驟 10」與「轉移 10→11」，轉移的文字就是條件。"""
+    pages = []
+    with ZipFile(path) as deck:
+        for name in filter(re.compile(r"ppt/slides/slide\d+\.xml").fullmatch, deck.namelist()):
+            steps, transitions = set(), {}
+            for shape in ElementTree.fromstring(deck.read(name)).iter(P + "sp"):
+                kind, _, key = shape.find(f"{P}nvSpPr/{P}cNvPr").get("name").partition(" ")
+                if kind == "步驟":
+                    steps.add(int(key))
+                elif kind == "轉移":
+                    transitions[tuple(map(int, key.split("→")))] = "".join(t.text or "" for t in shape.iter(A + "t"))
+            pages.append((steps, transitions))
+    return pages
 
 
-def draw(model):
-    """每欄一個來源步驟，下端的同號方框指回對應步驟。雙框是初始步驟，短橫線是轉移條件。"""
-    ink, bar, fill = "#1f4e79", "#00695c", "#eaf2f8"
-    size, gap = 14, 28
-    parts, x, height = [], 20, 200
-    for step in model["steps"]:
-        leaving = [t for t in model["transitions"] if t["from"] == step["id"]]
-        slots = [max(48, width_of(t["label"], size) + 36) for t in leaving]
-        box = width_of(step["label"], size) + 20
-        column = max(sum(slots), 54 + box)
-        left = x
-        parts.append(f'<rect x="{left}" y="20" width="36" height="34" fill="#fff" stroke="{ink}"/>')
-        if step.get("initial"):
-            parts.append(f'<rect x="{left + 4}" y="24" width="28" height="26" fill="none" stroke="{ink}"/>')
-        parts.append(f'<text x="{left + 18}" y="42" text-anchor="middle">{step["id"]}</text>')
-        parts.append(f'<path d="M{left + 36} 37h16" stroke="{ink}"/>')
-        parts.append(f'<rect x="{left + 52}" y="20" width="{box:.0f}" height="34" fill="{fill}" stroke="{ink}"/>')
-        parts.append(f'<text x="{left + 52 + box / 2:.0f}" y="42" text-anchor="middle">{escape(step["label"])}</text>')
-        at, centers = left, []
-        for t, slot in zip(leaving, slots):
-            c = at + 18
-            centers.append(c)
-            parts.append(f'<path d="M{c:.0f} 80V146" stroke="{ink}"/>')
-            parts.append(f'<path d="M{c - 9:.0f} 108h18" stroke="{bar}" stroke-width="3"/>')
-            parts.append(f'<text x="{c + 13:.0f}" y="113" fill="{bar}">{escape(t["label"])}</text>')
-            parts.append(f'<path d="M{c - 4:.0f} 139l4 7l4 -7" fill="none" stroke="{ink}"/>')
-            parts.append(f'<rect x="{c - 16:.0f}" y="146" width="32" height="30" fill="#fff" stroke="{ink}"/>')
-            parts.append(f'<text x="{c:.0f}" y="166" text-anchor="middle">{t["to"]}</text>')
-            at += slot
-        parts.append(f'<path d="M{left + 18} 54V80H{centers[-1]:.0f}" fill="none" stroke="{ink}"/>')
-        x += column + gap
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {x:.0f} {height}" width="{x:.0f}" '
-            f'height="{height}" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="{size}" '
-            f'fill="{ink}">\n<rect width="100%" height="100%" fill="#fff"/>\n' + "\n".join(parts) + "\n</svg>\n")
+def compare(model, pages):
+    """列出圖與模型不一致的地方。"""
+    steps = {step["id"] for step in model["steps"]}
+    transitions = {(t["from"], t["to"]): t["label"] for t in model["transitions"]}
+    pages = [page for page in pages if page[0] & steps]
+    problems = [] if pages else [f"{model['name']}：沒有圖"]
+    for drawn_steps, drawn_transitions in pages:
+        problems += [f"{model['name']}：步驟 {i} 與模型不一致" for i in sorted(steps ^ drawn_steps)]
+        problems += [f"{model['name']}：轉移 {a} → {b} 與模型不一致"
+                     for a, b in sorted(transitions.keys() | drawn_transitions.keys())
+                     if transitions.get((a, b)) != drawn_transitions.get((a, b))]
+    return problems
 
 
 def tables(model):
@@ -114,24 +109,28 @@ def tables(model):
 
 def document(models):
     text = ["# 步驟 4　離散事件建模（GRAFCET）", "",
-            "本頁由 `python tools/grafcet.py` 依 [`model/`](../model) 產生。要改變行為時先改模型，再重新產生。", "",
-            "圖中每欄是一個步驟，雙框代表初始步驟，短橫線旁是轉移條件，下端的同號方框指回對應步驟。", "",
+            "本頁由 `python tools/grafcet.py` 依 [`model/`](../model) 產生。圖的原始檔是 "
+            "[`figures.pptx`](figures/figures.pptx)，工具會核對圖上的步驟、轉移與條件是否和模型一致。"
+            "要改變行為時先改模型，再改圖、匯出 PNG 並重新執行。", "",
+            "雙框代表初始步驟，步驟右側的方框是啟用時的工作，左右各有一條直線的方框代表子模型。"
+            "短橫線旁是轉移條件，條件成立才會移到下一步。", "",
             "G0 監督 G1 至 G4。四個子模型各自記住目前步驟，互不等待：G1 由封包驅動，"
             "G2 由視窗與計時器驅動，G3 與 G4 由請求驅動。"]
     for model in models:
         name = model["name"]
         text += ["", f"## {name} {model['title']}", "", model["note"], "",
-                 f"![{name} {model['title']}](figures/{name.lower()}.svg)", "", tables(model)]
+                 f"![{name} {model['title']}](figures/{name.lower()}.png)", "", tables(model)]
     return "\n".join(text) + "\n"
 
 
 def main():
     models = load_all()
-    for model in models:
-        path = ROOT / "docs" / "figures" / f"{model['name'].lower()}.svg"
-        path.write_text(draw(model), encoding="utf-8", newline="\n")
     (ROOT / "docs" / "04-grafcet.md").write_text(document(models), encoding="utf-8", newline="\n")
-    print("已產生 docs/04-grafcet.md 與", len(models), "張圖")
+    pages = drawn()
+    problems = [problem for model in models for problem in compare(model, pages)]
+    if problems:
+        sys.exit("圖需要更新：\n" + "\n".join(problems))
+    print("已產生 docs/04-grafcet.md，圖與", len(models), "個模型一致")
 
 
 if __name__ == "__main__":

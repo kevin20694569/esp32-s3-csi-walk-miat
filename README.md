@@ -18,10 +18,10 @@
 ## 使用
 
 ```
-python tools/grafcet.py      由模型產生 GRAFCET 圖與說明
+python tools/grafcet.py      由模型產生步驟與轉移表，並核對圖是否一致
 python tools/synth.py        由模型合成控制器
 python sim/run.py            在電腦上模擬並驗證
 cd firmware && idf.py build  編譯韌體
 ```
 
-修改控制流程時先改 `model/`，再依序執行以上命令。接線見[步驟 7](docs/07-drivers.md)，燒錄見[步驟 8](docs/08-integration.md)。
+修改控制流程時先改 `model/` 與 [`docs/figures/figures.pptx`](docs/figures/figures.pptx) 的圖，再依序執行以上命令。接線見[步驟 7](docs/07-drivers.md)，燒錄見[步驟 8](docs/08-integration.md)。

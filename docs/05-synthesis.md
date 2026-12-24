@@ -7,6 +7,10 @@ model/g2.toml ──tools/synth.py──▶ controller/g2.c   grafcet()、action
 docs/03 的方塊規格 ────LLM────▶ actions/a2_judge.c   g2_x20() 等
 ```
 
+![控制器與資料路徑](figures/controller-datapath.png)
+
+控制器送出目前步驟 X。Action 與驅動程式完成工作後，把轉移條件 R 送回控制器。
+
 ## 控制器
 
 `python tools/synth.py` 產生 [`controller/`](../firmware/components/miat/controller)。規則如下：
@@ -30,6 +34,12 @@ void g2_run(g2_t *g, void *ctx)
     } while (g2_grafcet(g, ctx));
 }
 ```
+
+以 G0 為例，黃色的步驟與轉移合成為控制器，青色的工作對應各步驟的 Action：
+
+![G0 合成架構](figures/g0-synthesis.png)
+
+![G0 與合成出的 C 程式（節錄，省略行尾註解）](figures/g0-code.png)
 
 模型檢查也在這一步執行：初始步驟只能有一個，每個步驟都要能到達且有出口，每個轉移都要有條件。
 
