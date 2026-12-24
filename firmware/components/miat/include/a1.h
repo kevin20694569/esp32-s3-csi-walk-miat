@@ -36,7 +36,7 @@ typedef struct {
     int other_formats;
     int warmup_count;
     int replay, replay_count;          /* 選定格式後重新送出的樣本 */
-    sample_t warmup[WARMUP_PACKETS];
+    sample_t *warmup;                  /* 只在選定格式期間配置，約 17 KB */
 
     /* A12 */
     bool open;

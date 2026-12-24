@@ -9,9 +9,6 @@
 #include "hal.h"
 #include "json.h"
 
-#define STATUS_BYTES 13312
-#define ACTIVITY_BYTES 3072
-#define PHOTO_BYTES 512                  /* 一張照片的說明 */
 #define REQUESTS_SHOWN 5
 
 static const char BUSY[] = "busy";
@@ -149,11 +146,9 @@ static const char *parse_photo(a4_t *a)
 
 /* ---- A42 讀寫資料 ---- */
 
-static bool open_json(a4_t *a, json_t *j, size_t size)
+static void open_json(a4_t *a, json_t *j)
 {
-    a->buffer = malloc(size);
-    *j = (json_t){.buffer = a->buffer, .size = size};
-    return a->buffer != NULL;
+    *j = (json_t){.buffer = a->buffer, .size = sizeof a->buffer};
 }
 
 static const char *close_json(a4_t *a, const json_t *j)
@@ -277,9 +272,7 @@ static const char *get_status(a4_t *a)
     int count = store->count, slots = store->slots;
     uint32_t latest = store_previous(store, 0);
     hal_unlock(LOCK_STORE);
-    if (!open_json(a, &j, STATUS_BYTES)) {
-        return "out of memory";
-    }
+    open_json(a, &j);
     hal_network(&net);
     hal_heap(&heap, &lowest);
     json_put(&j, "{\"wifi\":{\"connected\":%s,\"ip\":\"%s\",\"ssid\":", json_bool(net.connected), net.ip);
@@ -301,9 +294,7 @@ static const char *get_status(a4_t *a)
 static const char *get_activity(a4_t *a)
 {
     json_t j;
-    if (!open_json(a, &j, ACTIVITY_BYTES)) {
-        return "out of memory";
-    }
+    open_json(a, &j);
     int64_t uptime = hal_now_us() / 1000000;
     int64_t last = uptime / ACTIVITY_BIN_S;
     int64_t first = last < ACTIVITY_BINS ? 0 : last - ACTIVITY_BINS + 1;
@@ -373,9 +364,7 @@ static const char *get_photos(a4_t *a)
 {
     json_t j;
     const store_t *store = &a->sys->a3.store;
-    if (!open_json(a, &j, PHOTO_PAGE * PHOTO_BYTES)) {
-        return "out of memory";
-    }
+    open_json(a, &j);
     if (!hal_lock(LOCK_STORE, QUERY_LIMIT_MS)) {
         return BUSY;
     }
@@ -418,9 +407,7 @@ static const char *post_photo(a4_t *a)
     }
     json_t j;
     photo_info_t info;
-    if (!open_json(a, &j, PHOTO_BYTES)) {
-        return "out of memory";
-    }
+    open_json(a, &j);
     if (!hal_lock(LOCK_STORE, QUERY_LIMIT_MS)) {
         return BUSY;
     }
@@ -560,8 +547,6 @@ void g4_x42(g4_t *g, void *ctx)
     a4_t *a = ctx;
     a->sent = hal_reply(a->client, 200, a->type, a->photo != 0) &&
               (a->photo ? send_photo(a) : hal_send(a->client, a->data, a->length)) && hal_send(a->client, NULL, 0);
-    free(a->buffer);
-    a->buffer = NULL;
     g->R.reply_finished = true;
 }
 
@@ -570,7 +555,5 @@ void g4_x43(g4_t *g, void *ctx)
     a4_t *a = ctx;
     a->sent = hal_reply(a->client, a->status, "text/plain", false) &&
               hal_send(a->client, a->error, strlen(a->error)) && hal_send(a->client, NULL, 0);
-    free(a->buffer);
-    a->buffer = NULL;
     g->R.error_sent = true;
 }

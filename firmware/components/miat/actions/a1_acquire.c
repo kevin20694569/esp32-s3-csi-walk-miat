@@ -1,6 +1,7 @@
 #include "a1.h"
 
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 
 void a1_init(a1_t *a, window_sink_t deliver, void *ctx)
@@ -81,6 +82,12 @@ static bool settle_format(a1_t *a)
         a->locked = false;
         a->other_formats = 0;
     }
+    if (!a->warmup) {
+        a->warmup = malloc(WARMUP_PACKETS * sizeof *a->warmup);
+        if (!a->warmup) {
+            return false;                /* 捨棄這筆，下一筆再試 */
+        }
+    }
     a->warmup[a->warmup_count++] = a->sample;
     if (a->warmup_count == WARMUP_PACKETS) {
         a->format = most_common_format(a->warmup, WARMUP_PACKETS);
@@ -98,6 +105,10 @@ void g1_x10(g1_t *g, void *ctx)
     bool usable = true;
     if (a->replay < a->replay_count) {
         a->sample = a->warmup[a->replay++];
+        if (a->replay == a->replay_count) {
+            free(a->warmup);
+            a->warmup = NULL;
+        }
     } else if (a->packet) {
         read_sample(a, a->packet, &a->sample);
         a->packet = NULL;

@@ -2,6 +2,7 @@
 #include "drivers.h"
 #include "esp_check.h"
 #include "esp_event.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_netif.h"
 #include "freertos/task.h"
@@ -92,11 +93,19 @@ void app_main(void)
     ESP_ERROR_CHECK(board_init());
     system_init(&g_system);
     int step = -1;
+    int64_t report_us = 0;
     for (;;) {
         system_supervise(&g_system);
         if (g0_active(&g_system.g) != step) {
             step = g0_active(&g_system.g);
             ESP_LOGI(TAG, "G0 step %d", step);
+        }
+        if (hal_now_us() >= report_us) {
+            report_us = hal_now_us() + 60000000;
+            ESP_LOGI(TAG, "heap free %u, lowest %u, largest block %u",
+                     (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+                     (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL),
+                     (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
         }
         vTaskDelay(pdMS_TO_TICKS(500));
     }

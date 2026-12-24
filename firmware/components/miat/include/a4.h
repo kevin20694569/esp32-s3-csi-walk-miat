@@ -8,6 +8,7 @@
 #define MANUAL_PHOTO_LIMIT_US 12000000
 #define PHOTO_PAGE 12
 #define SEND_PART 1024
+#define REPLY_BYTES 13312                /* 容得下最長的狀態回覆 */
 
 typedef struct a4 a4_t;
 
@@ -35,7 +36,7 @@ struct a4 {
     const char *error;
     int status;
     const char *type;
-    char *buffer;                        /* 由 A42 配置，A43 釋放 */
+    char buffer[REPLY_BYTES];            /* 固定配置，拍照時也不會搶不到記憶體 */
     const char *data;
     size_t length;
     uint32_t photo;                      /* 不為 0 時改送這張照片 */

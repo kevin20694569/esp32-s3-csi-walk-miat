@@ -105,7 +105,7 @@ static void test_g1_windows(void)
         packet_t p = packet_at(i, t + (uint32_t)i * 10000, -40);
         a1_packet(&a, &p);
     }
-    CHECK(a.locked && s_seen_count == 0);
+    CHECK(a.locked && s_seen_count == 0 && !a.warmup);   /* 用完即釋放 */
     packet_t next = packet_at(200, t + 2000000, -40);
     a1_packet(&a, &next);
     CHECK(s_seen_count == 1 && s_seen[0].start_us == 0 && s_seen[0].filled == 20 && s_seen[0].mask == 0xFFFFF);
@@ -142,7 +142,7 @@ static void test_g1_relock(void)
     packet_t p = packet_at(id, (uint32_t)id * 10000, -40);
     p.format.channel = 11;
     a1_packet(&a, &p);
-    CHECK(a.locked && a.format.channel == 11);
+    CHECK(a.locked && a.format.channel == 11 && !a.warmup);
 }
 
 /* ---- A21、A22 ---- */
@@ -378,7 +378,7 @@ static int request(bool post, const char *path, const char *query, const char *b
 {
     web_request_t r = {.post = post, .path = path, .query = query, .body = body};
     a4_request(&web, &r);
-    CHECK(g4_active(&web.g) == 40 && !web.buffer);
+    CHECK(g4_active(&web.g) == 40);
     return fake.status;
 }
 
