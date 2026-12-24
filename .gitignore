@@ -1,0 +1,9 @@
+*.pdf
+config.toml
+sdkconfig
+sdkconfig.old
+sdkconfig.wifi
+build/
+managed_components/
+captures/
+__pycache__/
