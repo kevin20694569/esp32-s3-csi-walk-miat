@@ -1,0 +1,31 @@
+menu "Walk monitor"
+
+    config WALK_WIFI_SSID
+        string "Wi-Fi SSID (2.4 GHz)"
+        default ""
+
+    config WALK_WIFI_PASSWORD
+        string "Wi-Fi password"
+        default ""
+
+    config WALK_HOSTNAME
+        string "mDNS host name"
+        default "csi-walk"
+        help
+            The web page is served at http://<name>.local/.
+
+    config WALK_TRIGGER_GPIO
+        int "Trigger output GPIO"
+        range 0 48
+        default 33
+
+    config WALK_LED_GPIO
+        int "On-board RGB LED GPIO"
+        range 0 48
+        default 48
+
+    config WALK_TIMEZONE
+        string "POSIX time zone"
+        default "CST-8"
+
+endmenu

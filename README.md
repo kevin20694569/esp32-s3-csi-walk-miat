@@ -12,3 +12,4 @@
 | 4 離散事件建模 | [docs/04-grafcet.md](docs/04-grafcet.md)、[model/](model) |
 | 5 系統程式合成 | [docs/05-synthesis.md](docs/05-synthesis.md)、[tools/synth.py](tools/synth.py)、[firmware/components/miat/](firmware/components/miat) |
 | 6 系統程式驗證 | [docs/06-simulation.md](docs/06-simulation.md)、[sim/](sim) |
+| 7 周邊模組驅動 | [docs/07-drivers.md](docs/07-drivers.md)、[firmware/main/](firmware/main) |
