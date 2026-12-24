@@ -12,6 +12,16 @@
 
 Wi-Fi、CSI 與相機的設定值，以及監控網頁，沿用[原型專案](https://github.com/RavenJiaSin/esp32-s3-wifi-csi-human-presence-detection)。
 
+## 記憶體
+
+開發板沒有 PSRAM，相機、Wi-Fi、網頁與照片共用內部記憶體。拍照需要一塊 16 KB 的連續空間，相簿又會同時開多條連線，因此在 [`sdkconfig.defaults`](../firmware/sdkconfig.defaults) 調整三項設定。
+
+| 設定 | 作用 | 代價 |
+| --- | --- | --- |
+| `ESP_WIFI_IRAM_OPT`、`ESP_WIFI_RX_IRAM_OPT` 關閉 | Wi-Fi 程式碼改由 Flash 執行，增加固定可用的記憶體 | Wi-Fi 最高傳輸量降低 |
+| `CAMERA_DMA_BUFFER_SIZE_MAX` 16,384 | 相機的 DMA 暫存減為一半，增加固定可用的記憶體 | 取像時每 12 行就要搬一次資料 |
+| `LWIP_TCP_SND_BUF_DEFAULT` 2,880 | 每條連線最多暫存 2,880 位元組，是原預設值的一半 | 單一連線的下載較慢 |
+
 ## 腳位
 
 開發板為 ESP32-S3-DevKitM-1（8 MB Flash，無 PSRAM），相機為 OV7725 模組。
