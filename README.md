@@ -7,3 +7,4 @@
 | 步驟 | 產物 |
 | --- | --- |
 | 1 功能模組原理 | [docs/01-principle.md](docs/01-principle.md) |
+| 2 IDEF0 系統架構 | [docs/02-idef0.md](docs/02-idef0.md) |
