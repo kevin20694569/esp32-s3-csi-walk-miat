@@ -1,0 +1,19 @@
+name = "G1"
+title = "取樣模型"
+note = "每收到一筆封包執行一輪。步驟 11 先結算到期的視窗，再放入這筆封包，因此跨越時間格的封包不會蓋掉前一個視窗最舊的一格。封包中斷後恢復時可能一次有多個視窗到期，步驟 11 與 12 會往返到全部發布為止。斷流由獨立計時器通知 G2。"
+
+steps = [
+  { id = 10, initial = true, label = "等候封包並檢查格式", work = "A11 驗證封包，選定主格式" },
+  { id = 11, label = "更新 100 ms 分格", work = "A12 推進時間格，沒有視窗到期時放入樣本" },
+  { id = 12, label = "發布視窗及有效格數", work = "A13 輸出最近 20 格與有效遮罩" },
+  { id = 13, label = "捨棄封包或保留視窗", work = "結束這筆封包的處理" },
+]
+
+transitions = [
+  { from = 10, to = 11, when = "packet_valid", label = "封包有效且時間遞增" },
+  { from = 10, to = 13, when = "packet_rejected", label = "無效、過期或保留中" },
+  { from = 11, to = 12, when = "window_due", label = "滿 2 秒且到步進點" },
+  { from = 11, to = 13, when = "sample_stored", label = "樣本已放入" },
+  { from = 12, to = 11, when = "window_delivered", label = "視窗已交付" },
+  { from = 13, to = 10, when = "packet_done", label = "分格處理完畢" },
+]

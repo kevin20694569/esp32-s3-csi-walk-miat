@@ -1,0 +1,28 @@
+name = "G2"
+title = "事件控制"
+note = "每次只處理一個輸入符號：H 偵測到走動、Q 未偵測到走動、G 資料不足、T 斷流。L 表示收到 T，或連續第 12 個 G。Q 的上限預設為 12 次。有效視窗會清除缺樣計數，H 會清除靜默計數，G 不增加靜默計數。條件都不成立時停在原步驟。"
+
+steps = [
+  { id = 20, initial = true, label = "等待首窗", work = "等待第一筆有效判定" },
+  { id = 21, label = "靜止", work = "關閉觸發" },
+  { id = 22, label = "走動", work = "啟用觸發，累計靜默次數" },
+  { id = 23, label = "感測中斷", work = "關閉觸發，等待有效資料" },
+]
+
+transitions = [
+  { from = 20, to = 21, when = "quiet", label = "Q" },
+  { from = 20, to = 22, when = "hit", label = "H", emit = ["started"] },
+  { from = 20, to = 23, when = "lost", label = "L", emit = ["sensing_lost"] },
+  { from = 21, to = 22, when = "hit", label = "H", emit = ["started"] },
+  { from = 21, to = 23, when = "lost", label = "L", emit = ["sensing_lost"] },
+  { from = 22, to = 21, when = "quiet_limit", label = "Q 達上限", emit = ["stopped"] },
+  { from = 22, to = 23, when = "lost", label = "L", emit = ["stopped", "sensing_lost"] },
+  { from = 23, to = 21, when = "quiet", label = "Q", emit = ["sensing_restored"] },
+  { from = 23, to = 22, when = "hit", label = "H", emit = ["sensing_restored", "started"] },
+]
+
+[events]
+started = "開始"
+stopped = "停止"
+sensing_lost = "感測中斷"
+sensing_restored = "感測恢復"

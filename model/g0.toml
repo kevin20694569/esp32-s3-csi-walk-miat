@@ -1,0 +1,19 @@
+name = "G0"
+title = "主控制器"
+note = "開機後自檢、啟動服務，再持續監督 G1 至 G4。步驟 0 與 1 各有 10 秒上限。Wi-Fi 連線由硬體介面層自行重試，不影響步驟 1 完成。沒有相機時仍可監督走動。步驟 9 等使用中的資源釋放，最多 2 秒後重置。"
+
+steps = [
+  { id = 0, initial = true, label = "初始化與自檢", work = "輸出設為低電位，檢查設定儲存、計時器與佇列" },
+  { id = 1, label = "啟動感測及服務", work = "啟動相機、感測、Wi-Fi 與網頁，等候就緒" },
+  { id = 2, label = "監督 G1 至 G4", work = "定期檢查感測執行緒是否仍在運作" },
+  { id = 9, label = "關閉觸發並記錄故障", work = "停止接受新請求，清除觸發，保留故障原因" },
+]
+
+transitions = [
+  { from = 0, to = 1, when = "self_test_ok", label = "核心自檢通過" },
+  { from = 0, to = 9, when = "self_test_failed", label = "自檢失敗或逾時" },
+  { from = 1, to = 2, when = "services_ready", label = "任務就緒" },
+  { from = 1, to = 9, when = "start_failed", label = "啟動失敗或逾時" },
+  { from = 2, to = 9, when = "core_fault", label = "核心故障" },
+  { from = 9, to = 0, when = "reset", label = "重置" },
+]

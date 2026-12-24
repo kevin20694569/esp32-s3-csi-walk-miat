@@ -1,0 +1,19 @@
+name = "G4"
+title = "查詢與操作"
+note = "每個 HTTP 請求執行一輪。手動拍照最多等 12 秒，其他操作最多等 2 秒。"
+
+steps = [
+  { id = 40, initial = true, label = "等候並解析 HTTP 請求", work = "A41 驗證路徑與參數" },
+  { id = 41, label = "讀取快照或提交命令", work = "A42 取得資料、保存設定或等候拍照結果" },
+  { id = 42, label = "依序回傳資料", work = "A43 分段送出並釋放資源" },
+  { id = 43, label = "回傳錯誤", work = "A43 回覆錯誤原因並釋放資源" },
+]
+
+transitions = [
+  { from = 40, to = 41, when = "request_valid", label = "格式正確且參數合法" },
+  { from = 40, to = 43, when = "request_invalid", label = "參數錯誤" },
+  { from = 41, to = 42, when = "result_ready", label = "取得結果且未逾時" },
+  { from = 41, to = 43, when = "command_failed", label = "失敗或逾時" },
+  { from = 42, to = 40, when = "reply_finished", label = "回覆完成或連線中斷" },
+  { from = 43, to = 40, when = "error_sent", label = "回傳錯誤後復歸" },
+]

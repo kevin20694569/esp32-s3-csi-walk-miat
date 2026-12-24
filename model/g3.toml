@@ -1,0 +1,22 @@
+name = "G3"
+title = "相片處理"
+note = "每筆請求都有編號，成功或失敗都依編號回報。取像與壓縮合計上限 9 秒，寫入與驗證上限 2 秒。逾時的影像不會寫入標頭，所以不會成為有效照片。"
+
+steps = [
+  { id = 30, initial = true, label = "等候手動或自動拍照請求", work = "A31 取出請求，確認相機可用" },
+  { id = 31, label = "取得灰階影格並壓縮", work = "A32 取像並壓縮成 JPEG" },
+  { id = 32, label = "擦除、寫入、回讀驗證", work = "A33 寫入影像，比對後寫入標頭" },
+  { id = 33, label = "登錄成功與釋放資源", work = "依編號回報照片序號" },
+  { id = 34, label = "清理並回報失敗", work = "依編號回報失敗原因" },
+]
+
+transitions = [
+  { from = 30, to = 31, when = "request_accepted", label = "請求獲准且相機可用" },
+  { from = 30, to = 34, when = "request_refused", label = "拒絕請求" },
+  { from = 31, to = 32, when = "image_ready", label = "取像完成且長度合法" },
+  { from = 31, to = 34, when = "capture_failed", label = "失敗或逾時" },
+  { from = 32, to = 33, when = "photo_verified", label = "寫入及標頭驗證成功" },
+  { from = 32, to = 34, when = "save_failed", label = "失敗或逾時" },
+  { from = 33, to = 30, when = "result_reported", label = "結果已交付" },
+  { from = 34, to = 30, when = "failure_reported", label = "清理及回報完成" },
+]
